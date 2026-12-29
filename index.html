@@ -340,6 +340,7 @@
         jsonStr = lines.reverse().find(l => l && l !== "[DONE]") || jsonStr;
       }
       const parsed = JSON.parse(jsonStr);
+      if (parsed?.result?.isError) return "";
       const content = parsed?.result?.content;
       if (Array.isArray(content)) {
         return content.map(c => c.text || "").join("\n").slice(0, 4000);
