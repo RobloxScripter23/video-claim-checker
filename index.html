@@ -7,9 +7,10 @@
   <script defer src="https://cdn.jsdelivr.net/npm/@pollinations/ui@0.1.0-alpha.20/dist/connect.js"></script>
   <style>
     :root {
-      --bg: #0b1120;
+      --bg: #090d16;
       --panel: #111827;
-      --border: #1f2937;
+      --panel-2: #161f32;
+      --border: #243044;
       --text: #f3f4f6;
       --muted: #9ca3af;
       --accent: #f59e0b;
@@ -22,26 +23,35 @@
     body {
       margin: 0;
       font-family: system-ui, -apple-system, Segoe UI, Roboto, sans-serif;
-      background: var(--bg);
+      background: radial-gradient(circle at top left, #291c08 0%, var(--bg) 45%);
       color: var(--text);
       min-height: 100vh;
       display: flex;
       flex-direction: column;
     }
     header {
-      padding: 16px 24px;
+      padding: 14px 24px;
       border-bottom: 1px solid var(--border);
       display: flex;
       align-items: center;
       justify-content: space-between;
       gap: 16px;
       flex-wrap: wrap;
+      background: rgba(9, 13, 22, 0.88);
+      backdrop-filter: blur(8px);
+      position: sticky; top: 0; z-index: 10;
     }
-    header h1 { margin: 0; font-size: 1.25rem; }
-    header p { margin: 2px 0 0; font-size: 0.85rem; color: var(--muted); }
+    .brand { display: flex; align-items: center; gap: 12px; }
+    .logo {
+      width: 38px; height: 38px; border-radius: 10px;
+      background: linear-gradient(135deg, #f59e0b, #ef4444);
+      display: grid; place-items: center; font-weight: 900; color: #111827; font-size: 1.15rem;
+    }
+    .brand h1 { margin: 0; font-size: 1.15rem; }
+    .brand p { margin: 2px 0 0; font-size: 0.8rem; color: var(--muted); }
     main {
       flex: 1;
-      max-width: 900px;
+      max-width: 980px;
       width: 100%;
       margin: 0 auto;
       padding: 20px;
@@ -52,19 +62,42 @@
     .card {
       background: var(--panel);
       border: 1px solid var(--border);
-      border-radius: 12px;
-      padding: 16px;
+      border-radius: 14px;
+      padding: 18px;
     }
+    .card h2 { margin: 0 0 10px; font-size: 1rem; }
+    .upload-box {
+      border: 1.5px dashed var(--border);
+      border-radius: 10px;
+      padding: 14px;
+      background: var(--bg);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+      margin-bottom: 14px;
+    }
+    .upload-box small { color: var(--muted); display: block; margin-top: 3px; }
     textarea {
       width: 100%;
-      min-height: 140px;
+      min-height: 150px;
+      background: var(--bg);
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 12px;
+      font-size: 0.94rem;
+      line-height: 1.5;
+      resize: vertical;
+    }
+    select, input[type="file"] {
       background: var(--bg);
       color: var(--text);
       border: 1px solid var(--border);
       border-radius: 8px;
-      padding: 12px;
-      font-size: 0.95rem;
-      resize: vertical;
+      padding: 8px 10px;
+      font-size: 0.86rem;
     }
     .controls {
       display: flex;
@@ -73,131 +106,245 @@
       flex-wrap: wrap;
       margin-top: 12px;
     }
-    select, input[type="file"] {
-      background: var(--bg);
-      color: var(--text);
-      border: 1px solid var(--border);
-      border-radius: 8px;
-      padding: 8px 10px;
-      font-size: 0.9rem;
-    }
+    .spacer { flex: 1; }
     button {
-      background: var(--accent);
+      background: linear-gradient(135deg, #f59e0b, #fbbf24);
       color: #111827;
       border: none;
-      border-radius: 8px;
+      border-radius: 9px;
       padding: 10px 18px;
       font-weight: 700;
       cursor: pointer;
+      font-size: 0.9rem;
     }
-    button:disabled { opacity: 0.5; cursor: not-allowed; }
-    .status { font-size: 0.9rem; color: var(--muted); margin-top: 8px; }
+    button.sec {
+      background: var(--panel-2);
+      color: var(--text);
+      border: 1px solid var(--border);
+      font-weight: 600;
+      padding: 8px 12px;
+      font-size: 0.83rem;
+    }
+    button:disabled { opacity: 0.45; cursor: not-allowed; }
+    .status { font-size: 0.88rem; color: var(--muted); margin-top: 10px; }
+    .status.error { color: #fca5a5; }
+    .summary {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 10px;
+      margin-bottom: 14px;
+    }
+    @media (max-width: 640px) { .summary { grid-template-columns: repeat(2, 1fr); } }
+    .sum-box {
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 10px 12px;
+    }
+    .sum-box .num { font-size: 1.35rem; font-weight: 800; }
+    .sum-box .lbl { font-size: 0.72rem; text-transform: uppercase; letter-spacing: 0.05em; color: var(--muted); }
     .claim {
       border-left: 4px solid var(--unverified);
       background: var(--bg);
-      border-radius: 8px;
-      padding: 14px;
+      border-radius: 10px;
+      padding: 14px 16px;
       margin-top: 12px;
+      border-top: 1px solid var(--border);
+      border-right: 1px solid var(--border);
+      border-bottom: 1px solid var(--border);
     }
     .claim.SUPPORTED { border-left-color: var(--true); }
     .claim.REFUTED { border-left-color: var(--false); }
     .claim.MISLEADING { border-left-color: var(--misleading); }
+    .claim-top { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
     .badge {
       display: inline-block;
-      padding: 2px 8px;
+      padding: 2px 9px;
       border-radius: 999px;
-      font-size: 0.75rem;
-      font-weight: 700;
-      margin-right: 8px;
+      font-size: 0.72rem;
+      font-weight: 800;
+      letter-spacing: 0.04em;
       background: var(--unverified);
       color: #fff;
     }
-    .badge.SUPPORTED { background: var(--true); }
-    .badge.REFUTED { background: var(--false); }
+    .badge.SUPPORTED { background: var(--true); color: #022c22; }
+    .badge.REFUTED { background: var(--false); color: #fff; }
     .badge.MISLEADING { background: var(--misleading); color: #111827; }
-    .sources { margin-top: 8px; font-size: 0.85rem; }
-    .sources a { color: #60a5fa; text-decoration: none; margin-right: 12px; }
-    .sources a:hover { text-decoration: underline; }
+    .ts { font-size: 0.76rem; color: var(--accent); font-family: ui-monospace, monospace; }
+    .explanation { margin: 8px 0 0; color: #cbd5e1; font-size: 0.92rem; line-height: 1.5; }
+    .sources { margin-top: 9px; display: flex; flex-wrap: wrap; gap: 8px; }
+    .sources a {
+      font-size: 0.8rem;
+      color: #60a5fa;
+      text-decoration: none;
+      background: var(--panel-2);
+      border: 1px solid var(--border);
+      padding: 3px 9px;
+      border-radius: 999px;
+    }
+    .sources a:hover { border-color: #60a5fa; }
     footer {
       padding: 12px 24px 20px;
       text-align: center;
       color: var(--muted);
-      font-size: 0.8rem;
+      font-size: 0.78rem;
+      border-top: 1px solid var(--border);
     }
-    footer img { height: 26px; vertical-align: middle; margin-top: 6px; }
+    footer img { height: 26px; margin-top: 6px; }
   </style>
 </head>
 <body>
   <header>
-    <div>
-      <h1>Claim Check</h1>
-      <p>Check factual claims from a video or podcast transcript with sources</p>
+    <div class="brand">
+      <div class="logo">&#10003;</div>
+      <div>
+        <h1>Claim Check</h1>
+        <p>Transcribe audio/video &amp; verify factual claims with sources</p>
+      </div>
     </div>
-    <polli-connect id="connect"></polli-connect>
+    <polli-connect id="connect" budget="5" expiry="7" label="Sign in with Pollinations"></polli-connect>
   </header>
 
   <main>
     <div class="card">
-      <label for="transcript"><strong>Paste video or podcast transcript</strong></label>
-      <textarea id="transcript" placeholder="[00:12] The Great Wall of China is the only man-made structure visible from the Moon.
-[00:45] Water boils at 100 degrees Celsius at sea level.
-[01:10] Humans only use 10 percent of their brain."></textarea>
+      <h2>1. Upload a clip (audio/video) or paste a transcript</h2>
+      <div class="upload-box">
+        <div>
+          <strong>Transcribe with Pollinations Speech-to-Text</strong>
+          <small>Supports MP3, WAV, M4A, WebM, MP4 &middot; Uses quest credit</small>
+        </div>
+        <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;">
+          <input id="mediaFile" type="file" accept="audio/*,video/*" />
+          <select id="sttModel">
+            <option value="microsoft/mai-transcribe-2.5">MAI Transcribe 2.5 (quest credit)</option>
+            <option value="openai/whisper-large-v3">Whisper Large v3 (quest credit)</option>
+          </select>
+          <button id="transcribeBtn" class="sec">Transcribe</button>
+        </div>
+      </div>
+
+      <textarea id="transcript" placeholder="[00:12] Paste a video or podcast transcript here, or upload an audio/video file above..."></textarea>
+
       <div class="controls">
+        <button id="sampleBtn" class="sec">Load sample clip</button>
         <select id="model">
-          <option value="openai/gpt-5.4-nano">openai/gpt-5.4-nano (quest credit)</option>
-          <option value="openai">openai (default)</option>
+          <option value="openai/gpt-5.4-nano">GPT-5.4 Nano (quest credit)</option>
+          <option value="tencent/hy4.1-flash">Hy4.1 Flash (quest credit)</option>
         </select>
-        <label style="font-size:0.85rem;color:var(--muted);">
-          <input id="useExa" type="checkbox" checked /> Use Exa MCP web search ($0.007/search)
+        <label style="font-size:0.84rem;color:var(--muted);display:flex;align-items:center;gap:6px;">
+          <input id="useExa" type="checkbox" checked /> Exa MCP search ($0.007/search, quest credit)
         </label>
+        <span class="spacer"></span>
         <button id="checkBtn">Check Claims</button>
       </div>
-      <div id="status" class="status">Sign in with Pollinations above to run fact-checks using your own balance / quest credit.</div>
+      <div id="status" class="status">Sign in with Pollinations above to transcribe clips and run fact-checks on your own balance / quest credit.</div>
     </div>
 
     <div id="results" class="card" style="display:none;">
-      <h2 style="margin:0 0 8px;font-size:1.1rem;">Verdicts</h2>
+      <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:10px;">
+        <h2 style="margin:0;">2. Fact-Check Verdicts</h2>
+        <button id="exportBtn" class="sec">Export Markdown</button>
+      </div>
+      <div class="summary">
+        <div class="sum-box"><div class="num" style="color:var(--true);" id="cntSupported">0</div><div class="lbl">Supported</div></div>
+        <div class="sum-box"><div class="num" style="color:var(--false);" id="cntRefuted">0</div><div class="lbl">Refuted</div></div>
+        <div class="sum-box"><div class="num" style="color:var(--misleading);" id="cntMisleading">0</div><div class="lbl">Misleading</div></div>
+        <div class="sum-box"><div class="num" style="color:var(--unverified);" id="cntUnverified">0</div><div class="lbl">Unverified</div></div>
+      </div>
       <div id="claimsList"></div>
     </div>
   </main>
 
   <footer>
-    Runs entirely in your browser with Pollinations &amp; Exa MCP as its only backend.<br />
+    100% browser-side &middot; Powered by Pollinations STT, Chat &amp; Exa MCP &middot; Quest-credit defaults<br />
     <a href="https://pollinations.ai/?ref=badge" target="_blank" rel="noopener">
       <img src="https://raw.githubusercontent.com/pollinations/pollinations/main/packages/ui/src/brand/badge-made-with.svg" alt="Made with pollinations.ai" />
     </a>
   </footer>
 
   <script>
+    const SAMPLE = `[00:08] Did you know the Great Wall of China is the only man-made structure visible from the Moon with the naked eye?
+[00:34] At sea level, pure water boils at 100 degrees Celsius.
+[00:59] Scientists confirmed that humans only ever use 10 percent of their brain.
+[01:22] Octopuses have three hearts and blue copper-based blood.
+[01:49] Lightning never strikes the same place twice.`;
+
     const connectEl = document.getElementById("connect");
+    const mediaFileEl = document.getElementById("mediaFile");
+    const sttModelEl = document.getElementById("sttModel");
+    const transcribeBtn = document.getElementById("transcribeBtn");
     const transcriptEl = document.getElementById("transcript");
+    const sampleBtn = document.getElementById("sampleBtn");
     const modelEl = document.getElementById("model");
     const useExaEl = document.getElementById("useExa");
     const checkBtn = document.getElementById("checkBtn");
+    const exportBtn = document.getElementById("exportBtn");
     const statusEl = document.getElementById("status");
     const resultsEl = document.getElementById("results");
     const claimsListEl = document.getElementById("claimsList");
+
+    let lastReport = [];
 
     function getApiKey() {
       return connectEl && connectEl.apiKey ? connectEl.apiKey : "";
     }
 
-    async function callChat(key, messages) {
+    function setStatus(msg, isError = false) {
+      statusEl.textContent = msg;
+      statusEl.className = "status" + (isError ? " error" : "");
+    }
+
+    function safeUrl(raw) {
+      try {
+        const u = new URL(raw);
+        return (u.protocol === "https:" || u.protocol === "http:") ? u.href : null;
+      } catch {
+        return null;
+      }
+    }
+
+    function parseJsonLoose(str) {
+      const cleaned = str.replace(/```json|```/gi, "").trim();
+      const aStart = cleaned.indexOf("[");
+      const aEnd = cleaned.lastIndexOf("]");
+      const oStart = cleaned.indexOf("{");
+      const oEnd = cleaned.lastIndexOf("}");
+      if (aStart !== -1 && aEnd > aStart && (oStart === -1 || aStart < oStart)) {
+        return JSON.parse(cleaned.slice(aStart, aEnd + 1));
+      }
+      if (oStart !== -1 && oEnd > oStart) {
+        return JSON.parse(cleaned.slice(oStart, oEnd + 1));
+      }
+      throw new Error("Model did not return valid JSON.");
+    }
+
+    async function callChat(key, messages, temperature = 0.15) {
       const res = await fetch("https://gen.pollinations.ai/v1/chat/completions", {
         method: "POST",
         headers: {
           "Content-Type": "application/json",
           "Authorization": "Bearer " + key
         },
-        body: JSON.stringify({
-          model: modelEl.value,
-          messages,
-          temperature: 0.2
-        })
+        body: JSON.stringify({ model: modelEl.value, messages, temperature })
       });
-      if (!res.ok) throw new Error("API " + res.status + ": " + (await res.text()).slice(0, 200));
+      if (!res.ok) throw new Error(`API HTTP ${res.status}: ${(await res.text()).slice(0, 200)}`);
       const data = await res.json();
       return data.choices?.[0]?.message?.content || "";
+    }
+
+    function parseMcpText(raw) {
+      // Handle SSE ("data: {...}") or plain JSON-RPC payloads
+      let jsonStr = raw.trim();
+      if (jsonStr.includes("data:")) {
+        const lines = jsonStr.split(/\r?\n/).filter(l => l.startsWith("data:")).map(l => l.slice(5).trim());
+        jsonStr = lines.reverse().find(l => l && l !== "[DONE]") || jsonStr;
+      }
+      const parsed = JSON.parse(jsonStr);
+      const content = parsed?.result?.content;
+      if (Array.isArray(content)) {
+        return content.map(c => c.text || "").join("\n").slice(0, 4000);
+      }
+      return JSON.stringify(parsed?.result || parsed).slice(0, 4000);
     }
 
     async function searchExa(key, query) {
@@ -211,7 +358,7 @@
           },
           body: JSON.stringify({
             jsonrpc: "2.0",
-            id: 1,
+            id: Date.now(),
             method: "tools/call",
             params: {
               name: "web_search_exa",
@@ -220,105 +367,198 @@
           })
         });
         if (!res.ok) return "";
-        const text = await res.text();
-        return text.slice(0, 3000);
+        const raw = await res.text();
+        return parseMcpText(raw);
       } catch {
         return "";
       }
     }
 
-    function parseJsonLoose(str) {
-      const cleaned = str.replace(/```json|```/g, "").trim();
-      const start = cleaned.indexOf("[");
-      const end = cleaned.lastIndexOf("]");
-      if (start !== -1 && end !== -1) {
-        return JSON.parse(cleaned.slice(start, end + 1));
-      }
-      const oStart = cleaned.indexOf("{");
-      const oEnd = cleaned.lastIndexOf("}");
-      if (oStart !== -1 && oEnd !== -1) {
-        return JSON.parse(cleaned.slice(oStart, oEnd + 1));
-      }
-      throw new Error("Could not parse JSON from model response");
+    function renderCounts() {
+      const c = { SUPPORTED: 0, REFUTED: 0, MISLEADING: 0, UNVERIFIED: 0 };
+      lastReport.forEach(r => { c[r.verdict] = (c[r.verdict] || 0) + 1; });
+      document.getElementById("cntSupported").textContent = String(c.SUPPORTED);
+      document.getElementById("cntRefuted").textContent = String(c.REFUTED);
+      document.getElementById("cntMisleading").textContent = String(c.MISLEADING);
+      document.getElementById("cntUnverified").textContent = String(c.UNVERIFIED);
     }
+
+    function appendClaimCard(entry) {
+      const card = document.createElement("div");
+      card.className = "claim " + entry.verdict;
+
+      const top = document.createElement("div");
+      top.className = "claim-top";
+
+      const badge = document.createElement("span");
+      badge.className = "badge " + entry.verdict;
+      badge.textContent = entry.verdict;
+      top.appendChild(badge);
+
+      if (entry.timestamp) {
+        const ts = document.createElement("span");
+        ts.className = "ts";
+        ts.textContent = `[${entry.timestamp}]`;
+        top.appendChild(ts);
+      }
+
+      const strong = document.createElement("strong");
+      strong.textContent = entry.claim;
+      top.appendChild(strong);
+      card.appendChild(top);
+
+      const exp = document.createElement("p");
+      exp.className = "explanation";
+      exp.textContent = entry.explanation;
+      card.appendChild(exp);
+
+      if (entry.sources.length) {
+        const srcWrap = document.createElement("div");
+        srcWrap.className = "sources";
+        entry.sources.forEach(s => {
+          const href = safeUrl(s.url);
+          if (!href) return;
+          const a = document.createElement("a");
+          a.href = href;
+          a.target = "_blank";
+          a.rel = "noopener noreferrer";
+          a.textContent = s.title || new URL(href).hostname;
+          srcWrap.appendChild(a);
+        });
+        if (srcWrap.children.length) card.appendChild(srcWrap);
+      }
+
+      claimsListEl.appendChild(card);
+    }
+
+    sampleBtn.addEventListener("click", () => {
+      transcriptEl.value = SAMPLE;
+      setStatus("Sample transcript loaded. Sign in above and click Check Claims.");
+    });
+
+    transcribeBtn.addEventListener("click", async () => {
+      const key = getApiKey();
+      if (!key) return setStatus("Please sign in with Pollinations first.", true);
+      const file = mediaFileEl.files?.[0];
+      if (!file) return setStatus("Choose an audio or video file first.", true);
+
+      transcribeBtn.disabled = true;
+      setStatus(`Transcribing ${file.name} with ${sttModelEl.value}...`);
+      try {
+        const form = new FormData();
+        form.append("file", file);
+        form.append("model", sttModelEl.value);
+        const res = await fetch("https://gen.pollinations.ai/v1/audio/transcriptions", {
+          method: "POST",
+          headers: { "Authorization": "Bearer " + key },
+          body: form
+        });
+        if (!res.ok) throw new Error(`STT HTTP ${res.status}: ${(await res.text()).slice(0, 220)}`);
+        const data = await res.json();
+        if (!data.text) throw new Error("Empty transcription returned.");
+        transcriptEl.value = data.text.trim();
+        setStatus("Transcription complete! Review it below and click Check Claims.");
+      } catch (err) {
+        setStatus("Transcription failed: " + err.message, true);
+      } finally {
+        transcribeBtn.disabled = false;
+      }
+    });
 
     checkBtn.addEventListener("click", async () => {
       const key = getApiKey();
-      if (!key) {
-        statusEl.textContent = "Please sign in with Pollinations first.";
-        return;
-      }
+      if (!key) return setStatus("Please sign in with Pollinations first.", true);
       const transcript = transcriptEl.value.trim();
-      if (!transcript) {
-        statusEl.textContent = "Please paste a transcript first.";
-        return;
-      }
+      if (!transcript) return setStatus("Upload a clip or paste a transcript first.", true);
 
       checkBtn.disabled = true;
       resultsEl.style.display = "block";
-      claimsListEl.innerHTML = "";
-      statusEl.textContent = "Extracting checkable claims...";
+      claimsListEl.textContent = "";
+      lastReport = [];
+      renderCounts();
+      setStatus("Extracting checkable factual claims...");
 
       try {
-        const extractedRaw = await callChat(key, [
+        const raw = await callChat(key, [
           {
             role: "system",
-            content: "Extract up to 5 concrete, checkable factual claims from the transcript. Return ONLY a JSON array of objects with keys: timestamp (string or empty) and claim (string)."
+            content: "Extract up to 6 concrete, independently checkable factual claims from the transcript. Ignore pure opinions. Return ONLY a JSON array of objects with keys: timestamp (string like '00:12' or ''), claim (string)."
           },
           { role: "user", content: transcript }
         ]);
-        const claims = parseJsonLoose(extractedRaw).slice(0, 5);
-        if (!claims.length) {
-          statusEl.textContent = "No checkable factual claims found.";
+        const claims = parseJsonLoose(raw);
+        if (!Array.isArray(claims) || !claims.length) {
+          setStatus("No checkable factual claims were found in that transcript.");
           return;
         }
 
-        for (let i = 0; i < claims.length; i++) {
-          const item = claims[i];
-          statusEl.textContent = `Checking claim ${i + 1} of ${claims.length}...`;
-          let context = "";
-          if (useExaEl.checked) {
-            context = await searchExa(key, item.claim);
-          }
+        const slice = claims.slice(0, 6);
+        for (let i = 0; i < slice.length; i++) {
+          const item = slice[i];
+          setStatus(`Verifying claim ${i + 1} of ${slice.length}${useExaEl.checked ? " with Exa Search" : ""}...`);
+          const context = useExaEl.checked ? await searchExa(key, String(item.claim || "")) : "";
 
           const verdictRaw = await callChat(key, [
             {
               role: "system",
-              content: `You are a rigorous fact-checker. Given a claim and optional web search context, return ONLY a JSON object with:
-- verdict: one of "SUPPORTED", "REFUTED", "MISLEADING", "UNVERIFIED"
-- explanation: 1-2 concise sentences
-- sources: array of { title, url } (only URLs from the provided context, or empty array if none)`
+              content: `You are a careful fact-checker. Respond ONLY with a JSON object:
+{
+  "verdict": "SUPPORTED" | "REFUTED" | "MISLEADING" | "UNVERIFIED",
+  "explanation": "1-2 concise, neutral sentences explaining why.",
+  "sources": [{"title": "short source name", "url": "https://..."}]
+}
+Only include URLs that actually appear in the provided search context. Never invent URLs.`
             },
             {
               role: "user",
-              content: `Claim: ${item.claim}\n\nSearch context:\n${context || "(no external search context returned)"}`
+              content: `Claim: ${item.claim}\n\nWeb search context:\n${context || "(no search results returned)"}`
             }
           ]);
 
-          let v = { verdict: "UNVERIFIED", explanation: verdictRaw.slice(0, 220), sources: [] };
+          let v = { verdict: "UNVERIFIED", explanation: "Could not parse verdict.", sources: [] };
           try {
-            v = parseJsonLoose(verdictRaw);
+            const parsed = parseJsonLoose(verdictRaw);
+            const allowed = ["SUPPORTED", "REFUTED", "MISLEADING", "UNVERIFIED"];
+            v = {
+              verdict: allowed.includes(parsed.verdict) ? parsed.verdict : "UNVERIFIED",
+              explanation: String(parsed.explanation || ""),
+              sources: Array.isArray(parsed.sources) ? parsed.sources : []
+            };
           } catch {}
 
-          const card = document.createElement("div");
-          card.className = "claim " + (v.verdict || "UNVERIFIED");
-          const sourcesHtml = (Array.isArray(v.sources) && v.sources.length)
-            ? `<div class="sources">${v.sources.map(s => `<a href="${s.url}" target="_blank" rel="noopener">${s.title || s.url}</a>`).join("")}</div>`
-            : "";
-          card.innerHTML = `
-            <div><span class="badge ${v.verdict || "UNVERIFIED"}">${v.verdict || "UNVERIFIED"}</span>
-            <strong>${item.timestamp ? "[" + item.timestamp + "] " : ""}${item.claim}</strong></div>
-            <p style="margin:8px 0 0;color:var(--muted);font-size:0.92rem;">${v.explanation || ""}</p>
-            ${sourcesHtml}
-          `;
-          claimsListEl.appendChild(card);
+          const entry = {
+            timestamp: String(item.timestamp || ""),
+            claim: String(item.claim || ""),
+            verdict: v.verdict,
+            explanation: v.explanation,
+            sources: v.sources
+          };
+          lastReport.push(entry);
+          appendClaimCard(entry);
+          renderCounts();
         }
-        statusEl.textContent = `Done! Checked ${claims.length} claim(s).`;
+        setStatus(`Done! Checked ${slice.length} claim(s).`);
       } catch (err) {
-        statusEl.textContent = "Error: " + err.message;
+        setStatus("Error: " + err.message, true);
       } finally {
         checkBtn.disabled = false;
       }
+    });
+
+    exportBtn.addEventListener("click", () => {
+      if (!lastReport.length) return;
+      const lines = ["# Claim Check Report", ""];
+      lastReport.forEach(r => {
+        lines.push(`## [${r.verdict}] ${r.timestamp ? "(" + r.timestamp + ") " : ""}${r.claim}`, "", r.explanation);
+        if (r.sources.length) {
+          lines.push("", "Sources: " + r.sources.map(s => `[${s.title || s.url}](${s.url})`).join(", "));
+        }
+        lines.push("");
+      });
+      const a = document.createElement("a");
+      a.href = URL.createObjectURL(new Blob([lines.join("\n")], { type: "text/markdown" }));
+      a.download = "claim-check-report.md";
+      a.click();
     });
   </script>
 </body>
