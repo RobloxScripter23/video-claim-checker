@@ -1,0 +1,325 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Claim Check — Video & Podcast Fact-Checker</title>
+  <script defer src="https://cdn.jsdelivr.net/npm/@pollinations/ui@0.1.0-alpha.20/dist/connect.js"></script>
+  <style>
+    :root {
+      --bg: #0b1120;
+      --panel: #111827;
+      --border: #1f2937;
+      --text: #f3f4f6;
+      --muted: #9ca3af;
+      --accent: #f59e0b;
+      --true: #10b981;
+      --false: #ef4444;
+      --misleading: #f59e0b;
+      --unverified: #64748b;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: system-ui, -apple-system, Segoe UI, Roboto, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+    }
+    header {
+      padding: 16px 24px;
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      flex-wrap: wrap;
+    }
+    header h1 { margin: 0; font-size: 1.25rem; }
+    header p { margin: 2px 0 0; font-size: 0.85rem; color: var(--muted); }
+    main {
+      flex: 1;
+      max-width: 900px;
+      width: 100%;
+      margin: 0 auto;
+      padding: 20px;
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+    }
+    .card {
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 16px;
+    }
+    textarea {
+      width: 100%;
+      min-height: 140px;
+      background: var(--bg);
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 12px;
+      font-size: 0.95rem;
+      resize: vertical;
+    }
+    .controls {
+      display: flex;
+      gap: 10px;
+      align-items: center;
+      flex-wrap: wrap;
+      margin-top: 12px;
+    }
+    select, input[type="file"] {
+      background: var(--bg);
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 8px 10px;
+      font-size: 0.9rem;
+    }
+    button {
+      background: var(--accent);
+      color: #111827;
+      border: none;
+      border-radius: 8px;
+      padding: 10px 18px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    button:disabled { opacity: 0.5; cursor: not-allowed; }
+    .status { font-size: 0.9rem; color: var(--muted); margin-top: 8px; }
+    .claim {
+      border-left: 4px solid var(--unverified);
+      background: var(--bg);
+      border-radius: 8px;
+      padding: 14px;
+      margin-top: 12px;
+    }
+    .claim.SUPPORTED { border-left-color: var(--true); }
+    .claim.REFUTED { border-left-color: var(--false); }
+    .claim.MISLEADING { border-left-color: var(--misleading); }
+    .badge {
+      display: inline-block;
+      padding: 2px 8px;
+      border-radius: 999px;
+      font-size: 0.75rem;
+      font-weight: 700;
+      margin-right: 8px;
+      background: var(--unverified);
+      color: #fff;
+    }
+    .badge.SUPPORTED { background: var(--true); }
+    .badge.REFUTED { background: var(--false); }
+    .badge.MISLEADING { background: var(--misleading); color: #111827; }
+    .sources { margin-top: 8px; font-size: 0.85rem; }
+    .sources a { color: #60a5fa; text-decoration: none; margin-right: 12px; }
+    .sources a:hover { text-decoration: underline; }
+    footer {
+      padding: 12px 24px 20px;
+      text-align: center;
+      color: var(--muted);
+      font-size: 0.8rem;
+    }
+    footer img { height: 26px; vertical-align: middle; margin-top: 6px; }
+  </style>
+</head>
+<body>
+  <header>
+    <div>
+      <h1>Claim Check</h1>
+      <p>Check factual claims from a video or podcast transcript with sources</p>
+    </div>
+    <polli-connect id="connect"></polli-connect>
+  </header>
+
+  <main>
+    <div class="card">
+      <label for="transcript"><strong>Paste video or podcast transcript</strong></label>
+      <textarea id="transcript" placeholder="[00:12] The Great Wall of China is the only man-made structure visible from the Moon.
+[00:45] Water boils at 100 degrees Celsius at sea level.
+[01:10] Humans only use 10 percent of their brain."></textarea>
+      <div class="controls">
+        <select id="model">
+          <option value="openai/gpt-5.4-nano">openai/gpt-5.4-nano (quest credit)</option>
+          <option value="openai">openai (default)</option>
+        </select>
+        <label style="font-size:0.85rem;color:var(--muted);">
+          <input id="useExa" type="checkbox" checked /> Use Exa MCP web search ($0.007/search)
+        </label>
+        <button id="checkBtn">Check Claims</button>
+      </div>
+      <div id="status" class="status">Sign in with Pollinations above to run fact-checks using your own balance / quest credit.</div>
+    </div>
+
+    <div id="results" class="card" style="display:none;">
+      <h2 style="margin:0 0 8px;font-size:1.1rem;">Verdicts</h2>
+      <div id="claimsList"></div>
+    </div>
+  </main>
+
+  <footer>
+    Runs entirely in your browser with Pollinations &amp; Exa MCP as its only backend.<br />
+    <a href="https://pollinations.ai/?ref=badge" target="_blank" rel="noopener">
+      <img src="https://raw.githubusercontent.com/pollinations/pollinations/main/packages/ui/src/brand/badge-made-with.svg" alt="Made with pollinations.ai" />
+    </a>
+  </footer>
+
+  <script>
+    const connectEl = document.getElementById("connect");
+    const transcriptEl = document.getElementById("transcript");
+    const modelEl = document.getElementById("model");
+    const useExaEl = document.getElementById("useExa");
+    const checkBtn = document.getElementById("checkBtn");
+    const statusEl = document.getElementById("status");
+    const resultsEl = document.getElementById("results");
+    const claimsListEl = document.getElementById("claimsList");
+
+    function getApiKey() {
+      return connectEl && connectEl.apiKey ? connectEl.apiKey : "";
+    }
+
+    async function callChat(key, messages) {
+      const res = await fetch("https://gen.pollinations.ai/v1/chat/completions", {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+          "Authorization": "Bearer " + key
+        },
+        body: JSON.stringify({
+          model: modelEl.value,
+          messages,
+          temperature: 0.2
+        })
+      });
+      if (!res.ok) throw new Error("API " + res.status + ": " + (await res.text()).slice(0, 200));
+      const data = await res.json();
+      return data.choices?.[0]?.message?.content || "";
+    }
+
+    async function searchExa(key, query) {
+      try {
+        const res = await fetch("https://gen.pollinations.ai/mcp/exa", {
+          method: "POST",
+          headers: {
+            "Content-Type": "application/json",
+            "Accept": "application/json, text/event-stream",
+            "Authorization": "Bearer " + key
+          },
+          body: JSON.stringify({
+            jsonrpc: "2.0",
+            id: 1,
+            method: "tools/call",
+            params: {
+              name: "web_search_exa",
+              arguments: { query, numResults: 3 }
+            }
+          })
+        });
+        if (!res.ok) return "";
+        const text = await res.text();
+        return text.slice(0, 3000);
+      } catch {
+        return "";
+      }
+    }
+
+    function parseJsonLoose(str) {
+      const cleaned = str.replace(/```json|```/g, "").trim();
+      const start = cleaned.indexOf("[");
+      const end = cleaned.lastIndexOf("]");
+      if (start !== -1 && end !== -1) {
+        return JSON.parse(cleaned.slice(start, end + 1));
+      }
+      const oStart = cleaned.indexOf("{");
+      const oEnd = cleaned.lastIndexOf("}");
+      if (oStart !== -1 && oEnd !== -1) {
+        return JSON.parse(cleaned.slice(oStart, oEnd + 1));
+      }
+      throw new Error("Could not parse JSON from model response");
+    }
+
+    checkBtn.addEventListener("click", async () => {
+      const key = getApiKey();
+      if (!key) {
+        statusEl.textContent = "Please sign in with Pollinations first.";
+        return;
+      }
+      const transcript = transcriptEl.value.trim();
+      if (!transcript) {
+        statusEl.textContent = "Please paste a transcript first.";
+        return;
+      }
+
+      checkBtn.disabled = true;
+      resultsEl.style.display = "block";
+      claimsListEl.innerHTML = "";
+      statusEl.textContent = "Extracting checkable claims...";
+
+      try {
+        const extractedRaw = await callChat(key, [
+          {
+            role: "system",
+            content: "Extract up to 5 concrete, checkable factual claims from the transcript. Return ONLY a JSON array of objects with keys: timestamp (string or empty) and claim (string)."
+          },
+          { role: "user", content: transcript }
+        ]);
+        const claims = parseJsonLoose(extractedRaw).slice(0, 5);
+        if (!claims.length) {
+          statusEl.textContent = "No checkable factual claims found.";
+          return;
+        }
+
+        for (let i = 0; i < claims.length; i++) {
+          const item = claims[i];
+          statusEl.textContent = `Checking claim ${i + 1} of ${claims.length}...`;
+          let context = "";
+          if (useExaEl.checked) {
+            context = await searchExa(key, item.claim);
+          }
+
+          const verdictRaw = await callChat(key, [
+            {
+              role: "system",
+              content: `You are a rigorous fact-checker. Given a claim and optional web search context, return ONLY a JSON object with:
+- verdict: one of "SUPPORTED", "REFUTED", "MISLEADING", "UNVERIFIED"
+- explanation: 1-2 concise sentences
+- sources: array of { title, url } (only URLs from the provided context, or empty array if none)`
+            },
+            {
+              role: "user",
+              content: `Claim: ${item.claim}\n\nSearch context:\n${context || "(no external search context returned)"}`
+            }
+          ]);
+
+          let v = { verdict: "UNVERIFIED", explanation: verdictRaw.slice(0, 220), sources: [] };
+          try {
+            v = parseJsonLoose(verdictRaw);
+          } catch {}
+
+          const card = document.createElement("div");
+          card.className = "claim " + (v.verdict || "UNVERIFIED");
+          const sourcesHtml = (Array.isArray(v.sources) && v.sources.length)
+            ? `<div class="sources">${v.sources.map(s => `<a href="${s.url}" target="_blank" rel="noopener">${s.title || s.url}</a>`).join("")}</div>`
+            : "";
+          card.innerHTML = `
+            <div><span class="badge ${v.verdict || "UNVERIFIED"}">${v.verdict || "UNVERIFIED"}</span>
+            <strong>${item.timestamp ? "[" + item.timestamp + "] " : ""}${item.claim}</strong></div>
+            <p style="margin:8px 0 0;color:var(--muted);font-size:0.92rem;">${v.explanation || ""}</p>
+            ${sourcesHtml}
+          `;
+          claimsListEl.appendChild(card);
+        }
+        statusEl.textContent = `Done! Checked ${claims.length} claim(s).`;
+      } catch (err) {
+        statusEl.textContent = "Error: " + err.message;
+      } finally {
+        checkBtn.disabled = false;
+      }
+    });
+  </script>
+</body>
+</html>
